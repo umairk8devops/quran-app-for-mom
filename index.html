@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quran — Ad-Free</title>
+<meta name="description" content="A simple, ad-free Quran reader with large text, Urdu and English translation, and audio recitation.">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quran">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="backBtn" class="icon-btn hidden" aria-label="Back">←</button>
+  <div class="title-wrap">
+    <div id="appTitle" class="app-title">القرآن الكريم</div>
+    <div id="appSubtitle" class="app-subtitle">Ad-free Quran reader</div>
+  </div>
+  <button id="darkBtn" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<main id="homeView">
+  <section id="continueCard" class="continue-card hidden">
+    <div class="continue-label">Continue reading</div>
+    <div id="continueText" class="continue-text"></div>
+    <button id="continueBtn" class="big-btn">▶ Continue</button>
+  </section>
+
+  <div class="search-wrap">
+    <input id="searchInput" type="search" placeholder="Search surah by name or number…" aria-label="Search surah">
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="surahs">Surahs</button>
+    <button class="tab" data-tab="juz">Juz</button>
+    <button class="tab" data-tab="favorites">★ Favorites</button>
+  </nav>
+
+  <section id="surahList" class="list"></section>
+  <section id="juzList" class="list hidden"></section>
+  <section id="favList" class="list hidden"></section>
+
+  <p class="footer-note">No ads. No tracking. No account needed.<br>Made with love, as sadaqah jariyah.</p>
+</main>
+
+<main id="readerView" class="hidden">
+  <div class="reader-controls">
+    <div class="control-group" aria-label="Arabic font size">
+      <button id="fontMinus" class="ctl-btn">A−</button>
+      <button id="fontPlus" class="ctl-btn">A+</button>
+    </div>
+    <div class="control-group" role="group" aria-label="Translation">
+      <button class="ctl-btn trans-btn" data-trans="ur">اردو</button>
+      <button class="ctl-btn trans-btn" data-trans="en">English</button>
+      <button class="ctl-btn trans-btn" data-trans="none">Off</button>
+    </div>
+    <div class="control-group">
+      <button id="repeatBtn" class="ctl-btn" aria-pressed="false" title="Repeat ayah">🔁</button>
+      <button id="playAllBtn" class="ctl-btn wide">▶ Play all</button>
+    </div>
+  </div>
+  <div id="readerStatus" class="status"></div>
+  <div id="bismillah" class="bismillah hidden">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+  <section id="ayahList"></section>
+  <div class="reader-nav">
+    <button id="prevSurahBtn" class="big-btn secondary hidden">← Previous Surah</button>
+    <button id="nextSurahBtn" class="big-btn hidden">Next Surah →</button>
+  </div>
+</main>
+
+<div id="audioBar" class="audio-bar hidden">
+  <button id="audioToggle" class="icon-btn" aria-label="Play or pause">⏸</button>
+  <div id="audioLabel" class="audio-label"></div>
+  <button id="audioStop" class="icon-btn" aria-label="Stop audio">✕</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

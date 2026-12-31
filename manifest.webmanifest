@@ -1,0 +1,31 @@
+{
+  "background_color": "#14532d",
+  "description": "A simple, ad-free Quran reader with large text, Urdu and English translation, and audio recitation.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "en",
+  "name": "Quran \u2014 Ad-Free",
+  "scope": ".",
+  "short_name": "Quran",
+  "start_url": ".",
+  "theme_color": "#14532d"
+}
