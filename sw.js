@@ -1,6 +1,6 @@
 /* Service worker: cache the app shell; runtime-cache Quran API responses
    so previously read surahs keep working offline. No tracking. */
-const SHELL_CACHE = "quran-shell-v3";
+const SHELL_CACHE = "quran-shell-v4";
 const DATA_CACHE = "quran-data-v1";
 const SHELL = [
   ".", "index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest",

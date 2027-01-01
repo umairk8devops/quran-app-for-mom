@@ -31,7 +31,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 
 let settings = Object.assign(
   { fontSize: 36, translation: "ur", theme: "light", repeat: false,
-    translit: false, reciter: "ar.alafasy", urduAudio: false, readerMode: "line" },
+    translit: false, reciter: "ar.alafasy", urduAudio: false, readerMode: "line",
+    mushafFit: false, fitScale: 1 },
   store.get("settings", {})
 );
 if (settings.dark && !store.get("settings", {}).theme) settings.theme = "dark";
@@ -166,6 +167,8 @@ let prayerLoaded = false;
 function showView(viewId) {
   stopAudio();
   current = null;
+  document.body.classList.remove("fit-mode");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== viewId));
   document.querySelectorAll(".nav-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.view === viewId));
@@ -354,6 +357,7 @@ async function openReader(cfg) {
   $("appSubtitle").textContent = cfg.subtitle;
   $("bismillah").classList.toggle("hidden", !cfg.showBismillah);
   $("mushafWrap").classList.add("hidden");
+  document.body.classList.remove("fit-mode");
   $("ayahList").classList.remove("hidden");
   $("ayahList").innerHTML = "";
   $("readerStatus").textContent = "Loading…";
@@ -487,7 +491,87 @@ function renderMushaf() {
   document.querySelectorAll(".mushaf-ayah").forEach((el) => {
     el.onclick = () => showAyahSheet(Number(el.dataset.idx));
   });
+  applyFitLayout();
 }
+
+/* ---------- mushaf fit-whole-page (fullscreen) mode ---------- */
+function fitMushafText() {
+  const page = $("mushafPage");
+  if (!document.body.classList.contains("fit-mode")) return;
+  page.classList.remove("fit-scroll");
+  const fits = (px) => {
+    page.style.setProperty("--fit-size", px + "px");
+    return page.scrollHeight <= page.clientHeight + 1;
+  };
+  let lo = 13, hi = Math.min(76, Math.max(40, window.innerWidth / 11));
+  if (!fits(lo)) { // even smallest size overflows (tiny/landscape screen): allow scroll rather than clip text
+    page.style.setProperty("--fit-size", lo + "px");
+    page.classList.add("fit-scroll");
+    return;
+  }
+  for (let i = 0; i < 9; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid; else hi = mid;
+  }
+  // A-/A+ in fit mode scale within the fit: smaller leaves margin, bigger caps at fit size (never scrolls)
+  const target = Math.max(13, Math.min(lo, lo * (settings.fitScale || 1)));
+  page.style.setProperty("--fit-size", target.toFixed(1) + "px");
+}
+function applyFitLayout() {
+  const on = !!settings.mushafFit && current && current.type === "mushaf" &&
+    !$("mushafWrap").classList.contains("hidden");
+  document.body.classList.toggle("fit-mode", on);
+  $("fitBar").classList.toggle("hidden", !on);
+  $("fitToggleBtn").textContent = settings.mushafFit
+    ? "⛶ Fit whole page: ON · پورا صفحہ"
+    : "⛶ Fit whole page · پورا صفحہ ایک اسکرین پر";
+  if (on && current) {
+    $("fitPageLabel").textContent = `Page ${current.number} / 604`;
+    $("fitPrevBtn").disabled = current.number <= 1;
+    $("fitNextBtn").disabled = current.number >= 604;
+    requestAnimationFrame(() => {
+      fitMushafText();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMushafText);
+    });
+  }
+}
+function setMushafFit(on) {
+  settings.mushafFit = on;
+  saveSettings();
+  applyFitLayout();
+  const wrap = $("mushafWrap");
+  if (on) {
+    // Real fullscreen where supported (iPad/desktop/Android); iPhone Safari
+    // has no element fullscreen, so the fit layout alone fills the screen there.
+    const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+    if (req && !document.fullscreenElement) {
+      try { const p = req.call(wrap); if (p && p.catch) p.catch(() => {}); } catch {}
+      setTimeout(fitMushafText, 350);
+    }
+  } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) { try { exit.call(document); } catch {} }
+  }
+}
+$("fitToggleBtn").onclick = () => setMushafFit(!settings.mushafFit);
+$("fitExitBtn").onclick = () => setMushafFit(false);
+$("fitPrevBtn").onclick = () => { stopAudio(); openMushafPage(current.number - 1); };
+$("fitNextBtn").onclick = () => { stopAudio(); openMushafPage(current.number + 1); };
+$("fitFontMinus").onclick = () => {
+  settings.fitScale = Math.max(0.75, (settings.fitScale || 1) - 0.08);
+  saveSettings(); fitMushafText();
+};
+$("fitFontPlus").onclick = () => {
+  settings.fitScale = Math.min(1.25, (settings.fitScale || 1) + 0.08);
+  saveSettings(); fitMushafText();
+};
+let fitResizeTimer = null;
+window.addEventListener("resize", () => {
+  if (!document.body.classList.contains("fit-mode")) return;
+  clearTimeout(fitResizeTimer);
+  fitResizeTimer = setTimeout(fitMushafText, 120);
+});
+document.addEventListener("fullscreenchange", () => setTimeout(fitMushafText, 150));
 let sheetIndex = -1;
 function showAyahSheet(idx) {
   const item = current.ayahs[idx];
@@ -563,7 +647,8 @@ function playAyah(idx) {
   document.querySelectorAll(".ayah").forEach((el, i) => el.classList.toggle("playing", i === idx));
   document.querySelectorAll(".mushaf-ayah").forEach((el, i) => el.classList.toggle("playing", i === idx));
   const el = document.querySelectorAll(current.type === "mushaf" ? ".mushaf-ayah" : ".ayah")[idx];
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (el && !document.body.classList.contains("fit-mode"))
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
   $("audioBar").classList.remove("hidden");
   $("audioLabel").textContent = `${item.surahName} ${item.surah}:${item.numberInSurah}`;
   $("audioToggle").textContent = "⏸";
