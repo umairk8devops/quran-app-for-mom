@@ -64,6 +64,10 @@
 
 <!-- ============ READER ============ -->
 <main id="readerView" class="view hidden">
+  <div class="mode-toggle" role="group" aria-label="Reading mode">
+    <button id="modeLineBtn" class="mode-btn">☰ Line by line · سطر بہ سطر</button>
+    <button id="modeMushafBtn" class="mode-btn">📖 Mushaf page · مصحف</button>
+  </div>
   <div class="reader-controls">
     <div class="control-group" aria-label="Arabic font size">
       <button id="fontMinus" class="ctl-btn">A−</button>
@@ -89,6 +93,30 @@
   <div id="readerStatus" class="status"></div>
   <div id="bismillah" class="bismillah hidden">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
   <section id="ayahList"></section>
+  <section id="mushafWrap" class="hidden">
+    <div id="mushafPage" class="mushaf-page"></div>
+    <div class="mushaf-nav">
+      <button id="mushafPrevBtn" class="big-btn secondary">← Previous page</button>
+      <div class="mushaf-jump">
+        <label for="mushafPageInput">Page</label>
+        <input id="mushafPageInput" type="number" min="1" max="604" inputmode="numeric">
+        <button id="mushafGoBtn" class="ctl-btn">Go</button>
+      </div>
+      <button id="mushafNextBtn" class="big-btn">Next page →</button>
+    </div>
+    <p class="muted-note center-note">Tap any ayah to hear it and see its translation · آیت پر دبائیں</p>
+  </section>
+  <div id="ayahSheet" class="ayah-sheet hidden" role="dialog" aria-label="Ayah translation">
+    <button id="sheetClose" class="icon-btn sheet-close" aria-label="Close">✕</button>
+    <div id="sheetRef" class="ayah-ref"></div>
+    <div id="sheetArabic" class="arabic sheet-arabic"></div>
+    <div id="sheetUrdu" class="translation urdu"></div>
+    <div id="sheetEnglish" class="translation"></div>
+    <div class="sheet-actions">
+      <button id="sheetPlayBtn" class="big-btn">▶ Play ayah</button>
+      <button id="sheetFavBtn" class="big-btn secondary">☆ Save</button>
+    </div>
+  </div>
   <div class="reader-nav">
     <button id="prevSurahBtn" class="big-btn secondary hidden">← Previous Surah</button>
     <button id="nextSurahBtn" class="big-btn hidden">Next Surah →</button>

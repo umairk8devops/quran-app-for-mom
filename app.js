@@ -31,7 +31,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 
 let settings = Object.assign(
   { fontSize: 36, translation: "ur", theme: "light", repeat: false,
-    translit: false, reciter: "ar.alafasy", urduAudio: false },
+    translit: false, reciter: "ar.alafasy", urduAudio: false, readerMode: "line" },
   store.get("settings", {})
 );
 if (settings.dark && !store.get("settings", {}).theme) settings.theme = "dark";
@@ -56,6 +56,8 @@ function applySettings() {
   $("translitBtn").classList.toggle("active", settings.translit);
   $("translitBtn").setAttribute("aria-pressed", String(settings.translit));
   $("urduAudioChk").checked = settings.urduAudio;
+  $("modeLineBtn").classList.toggle("active", settings.readerMode !== "mushaf");
+  $("modeMushafBtn").classList.toggle("active", settings.readerMode === "mushaf");
 }
 
 /* ---------- data ---------- */
@@ -67,12 +69,26 @@ async function fetchJSON(url) {
   return json.data;
 }
 
+let pageRefs = store.get("pageRefs", null);
+let juzRefs = store.get("juzRefs", null);
 async function loadMeta() {
-  if (surahMeta) return surahMeta;
+  if (surahMeta && pageRefs) return surahMeta;
   const data = await fetchJSON(API + "/meta");
   surahMeta = data.surahs.references;
+  pageRefs = data.pages.references;
+  juzRefs = data.juzs.references;
   store.set("surahMeta", surahMeta);
+  store.set("pageRefs", pageRefs);
+  store.set("juzRefs", juzRefs);
   return surahMeta;
+}
+function pageForAyah(surah, ayah) {
+  if (!pageRefs) return 1;
+  let page = 1;
+  pageRefs.forEach((r, i) => {
+    if (r.surah < surah || (r.surah === surah && r.ayah <= ayah)) page = i + 1;
+  });
+  return page;
 }
 
 function stripBismillah(text, surahNumber, numberInSurah) {
@@ -120,6 +136,23 @@ async function loadJuz(n) {
   return ayahs;
 }
 
+async function loadPage(n) {
+  const cacheKey = "page1." + n;
+  const cached = store.get(cacheKey, null);
+  if (cached) return cached;
+  const editions = await Promise.all(
+    ["quran-uthmani", "ur.jalandhry", "en.sahih"].map((e) => fetchJSON(`${API}/page/${n}/${e}`))
+  );
+  const ayahs = mergeEditions([...editions, null]);
+  ayahs.forEach((a, i) => {
+    a.page = editions[0].ayahs[i].page;
+    a.manzil = editions[0].ayahs[i].manzil;
+    a.surahArabicName = editions[0].ayahs[i].surah.name;
+  });
+  store.set(cacheKey, ayahs);
+  return ayahs;
+}
+
 /* ---------- view switching / bottom nav ---------- */
 const VIEW_TITLES = {
   homeView: ["القرآن الكريم", "Ad-free Quran app"],
@@ -152,8 +185,13 @@ function renderContinue() {
   const card = $("continueCard");
   if (!last) { card.classList.add("hidden"); return; }
   card.classList.remove("hidden");
-  $("continueText").textContent = `${last.surahName} — Ayah ${last.ayah}`;
-  $("continueBtn").onclick = () => openSurah(last.surah, last.ayah);
+  $("continueText").textContent = last.page && last.mode === "mushaf"
+    ? `${last.surahName} — Mushaf page ${last.page}`
+    : `${last.surahName} — Ayah ${last.ayah}`;
+  $("continueBtn").onclick = () => {
+    if (last.page && last.mode === "mushaf") { settings.readerMode = "mushaf"; saveSettings(); applySettings(); openMushafPage(last.page); }
+    else openSurah(last.surah, last.ayah);
+  };
 }
 
 async function loadVerseOfDay() {
@@ -282,6 +320,10 @@ $("searchInput").addEventListener("input", (e) => {
 
 /* ---------- reader ---------- */
 async function openSurah(n, scrollToAyah) {
+  if (settings.readerMode === "mushaf") {
+    await loadMeta().catch(() => {});
+    return openMushafPage(pageForAyah(n, scrollToAyah || 1));
+  }
   const meta = (surahMeta || []).find((s) => s.number === n);
   await openReader({
     type: "surah", number: n,
@@ -293,6 +335,11 @@ async function openSurah(n, scrollToAyah) {
   });
 }
 async function openJuz(n) {
+  if (settings.readerMode === "mushaf") {
+    await loadMeta().catch(() => {});
+    const ref = (juzRefs || [])[n - 1];
+    return openMushafPage(ref ? pageForAyah(ref.surah, ref.ayah) : 1);
+  }
   await openReader({
     type: "juz", number: n, title: "Juz " + n, subtitle: "Para " + n + " of 30",
     showBismillah: false, load: () => loadJuz(n),
@@ -306,6 +353,8 @@ async function openReader(cfg) {
   $("appTitle").textContent = cfg.title;
   $("appSubtitle").textContent = cfg.subtitle;
   $("bismillah").classList.toggle("hidden", !cfg.showBismillah);
+  $("mushafWrap").classList.add("hidden");
+  $("ayahList").classList.remove("hidden");
   $("ayahList").innerHTML = "";
   $("readerStatus").textContent = "Loading…";
   window.scrollTo(0, 0);
@@ -361,7 +410,9 @@ function renderAyahs() {
   });
 }
 function saveLastRead(item) {
-  store.set("lastRead", { surah: item.surah, ayah: item.numberInSurah, surahName: item.surahName });
+  store.set("lastRead", { surah: item.surah, ayah: item.numberInSurah, surahName: item.surahName,
+    page: current && current.type === "mushaf" ? current.number : (item.page || null),
+    mode: settings.readerMode });
 }
 function updateSurahNav() {
   const prev = $("prevSurahBtn"), next = $("nextSurahBtn");
@@ -371,6 +422,130 @@ function updateSurahNav() {
   prev.onclick = () => openSurah(current.number - 1);
   next.onclick = () => openSurah(current.number + 1);
 }
+
+/* ---------- mushaf page mode ---------- */
+const arabicNum = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+async function openMushafPage(n) {
+  n = Math.max(1, Math.min(604, n));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== "readerView"));
+  document.querySelectorAll(".nav-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.view === "homeView"));
+  $("backBtn").classList.remove("hidden");
+  $("bismillah").classList.add("hidden");
+  $("ayahList").classList.add("hidden");
+  $("mushafWrap").classList.remove("hidden");
+  $("prevSurahBtn").classList.add("hidden");
+  $("nextSurahBtn").classList.add("hidden");
+  $("readerStatus").textContent = "Loading page " + n + "…";
+  window.scrollTo(0, 0);
+  try {
+    const ayahs = await loadPage(n);
+    current = { type: "mushaf", number: n, ayahs };
+    $("readerStatus").textContent = "";
+    renderMushaf();
+    const first = ayahs[0];
+    if (first) saveLastRead(first);
+    // prefetch neighbours for smooth page turns
+    if (n < 604) loadPage(n + 1).catch(() => {});
+    if (n > 1) loadPage(n - 1).catch(() => {});
+  } catch {
+    $("readerStatus").innerHTML =
+      "Could not load this page. Please check the internet connection and try again.<br>" +
+      `<button class="big-btn" style="margin-top:14px" onclick="location.reload()">Retry</button>`;
+  }
+}
+function renderMushaf() {
+  const ayahs = current.ayahs;
+  const first = ayahs[0], last = ayahs[ayahs.length - 1];
+  const surahNames = [...new Set(ayahs.map((a) => a.surahArabicName || a.surahName))];
+  $("appTitle").textContent = "📖 Mushaf · مصحف";
+  $("appSubtitle").textContent = `Page ${current.number} of 604 · ${first.surahName} · Juz ${first.juz}`;
+  $("mushafPageInput").value = current.number;
+  $("mushafPrevBtn").disabled = current.number <= 1;
+  $("mushafNextBtn").disabled = current.number >= 604;
+  let body = "";
+  ayahs.forEach((item, idx) => {
+    if (item.numberInSurah === 1) {
+      body += `</p><div class="surah-banner">${esc(item.surahArabicName || item.surahName)}</div>`;
+      if (item.surah !== 1 && item.surah !== 9)
+        body += `<div class="mushaf-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+      body += `<p class="mushaf-text">`;
+    }
+    body += `<span class="mushaf-ayah" data-idx="${idx}">${esc(item.arabic)} <span class="mushaf-marker">﴿${arabicNum(item.numberInSurah)}﴾</span></span> `;
+  });
+  $("mushafPage").innerHTML = `
+    <div class="mushaf-top">
+      <span>${esc(surahNames.join(" · "))}</span>
+      <span class="mushaf-pagenum">${arabicNum(current.number)}</span>
+      <span>الجزء ${arabicNum(first.juz)}</span>
+    </div>
+    <p class="mushaf-text">${body}</p>
+    <div class="mushaf-foot">
+      <span>المنزل ${arabicNum(first.manzil || 1)}</span>
+      <span>${esc(last.surahName)} ${last.surah}:${last.numberInSurah}</span>
+    </div>`;
+  document.querySelectorAll(".mushaf-ayah").forEach((el) => {
+    el.onclick = () => showAyahSheet(Number(el.dataset.idx));
+  });
+}
+let sheetIndex = -1;
+function showAyahSheet(idx) {
+  const item = current.ayahs[idx];
+  if (!item) return;
+  sheetIndex = idx;
+  saveLastRead(item);
+  $("sheetRef").textContent = `${item.surahName} ${item.surah}:${item.numberInSurah}`;
+  $("sheetArabic").textContent = item.arabic;
+  $("sheetUrdu").textContent = item.urdu || "";
+  $("sheetUrdu").classList.toggle("hidden", !item.urdu);
+  $("sheetEnglish").textContent = item.english || "";
+  $("sheetEnglish").classList.toggle("hidden", !item.english);
+  const fav = isFavorite(item.surah, item.numberInSurah);
+  $("sheetFavBtn").textContent = fav ? "★ Saved" : "☆ Save";
+  $("ayahSheet").classList.remove("hidden");
+}
+$("sheetClose").onclick = () => $("ayahSheet").classList.add("hidden");
+$("sheetPlayBtn").onclick = () => { if (sheetIndex >= 0) playAyah(sheetIndex); };
+$("sheetFavBtn").onclick = () => {
+  const item = current.ayahs[sheetIndex];
+  if (!item) return;
+  toggleFavorite(item);
+  $("sheetFavBtn").textContent = isFavorite(item.surah, item.numberInSurah) ? "★ Saved" : "☆ Save";
+};
+$("mushafPrevBtn").onclick = () => { stopAudio(); openMushafPage(current.number - 1); };
+$("mushafNextBtn").onclick = () => { stopAudio(); openMushafPage(current.number + 1); };
+$("mushafGoBtn").onclick = () => {
+  const n = parseInt($("mushafPageInput").value, 10);
+  if (n >= 1 && n <= 604) { stopAudio(); openMushafPage(n); }
+};
+$("mushafPageInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("mushafGoBtn").click(); });
+let touchX = null;
+$("mushafPage").addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+$("mushafPage").addEventListener("touchend", (e) => {
+  if (touchX == null || !current || current.type !== "mushaf") return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) < 70) return;
+  stopAudio();
+  openMushafPage(current.number + (dx < 0 ? 1 : -1));
+}, { passive: true });
+async function setReaderMode(mode) {
+  if (settings.readerMode === mode) return;
+  settings.readerMode = mode;
+  saveSettings(); applySettings();
+  stopAudio();
+  $("ayahSheet").classList.add("hidden");
+  if (!current) return;
+  const first = current.ayahs && current.ayahs[0];
+  if (mode === "mushaf") {
+    await loadMeta().catch(() => {});
+    openMushafPage(first ? pageForAyah(first.surah, first.numberInSurah) : 1);
+  } else if (first) {
+    openSurah(first.surah, first.numberInSurah);
+  }
+}
+$("modeLineBtn").onclick = () => setReaderMode("line");
+$("modeMushafBtn").onclick = () => setReaderMode("mushaf");
 
 /* ---------- audio ---------- */
 function reciterAudioUrl(global) {
@@ -386,7 +561,8 @@ function playAyah(idx) {
   audio.play().catch(() => { $("readerStatus").textContent = "Audio could not play. Check connection."; });
   saveLastRead(item);
   document.querySelectorAll(".ayah").forEach((el, i) => el.classList.toggle("playing", i === idx));
-  const el = document.querySelectorAll(".ayah")[idx];
+  document.querySelectorAll(".mushaf-ayah").forEach((el, i) => el.classList.toggle("playing", i === idx));
+  const el = document.querySelectorAll(current.type === "mushaf" ? ".mushaf-ayah" : ".ayah")[idx];
   if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   $("audioBar").classList.remove("hidden");
   $("audioLabel").textContent = `${item.surahName} ${item.surah}:${item.numberInSurah}`;
@@ -398,7 +574,7 @@ function stopAudio() {
   playingIndex = -1;
   playingUrdu = false;
   $("audioBar").classList.add("hidden");
-  document.querySelectorAll(".ayah.playing").forEach((el) => el.classList.remove("playing"));
+  document.querySelectorAll(".ayah.playing,.mushaf-ayah.playing").forEach((el) => el.classList.remove("playing"));
 }
 audio.addEventListener("ended", () => {
   if (playingIndex < 0 || !current) return;
@@ -415,6 +591,9 @@ audio.addEventListener("ended", () => {
 function advanceAudio() {
   if (settings.repeat && playingIndex >= 0) { playAyah(playingIndex); return; }
   if (current && playingIndex + 1 < current.ayahs.length) playAyah(playingIndex + 1);
+  else if (current && current.type === "mushaf" && current.number < 604) {
+    openMushafPage(current.number + 1).then(() => playAyah(0));
+  }
   else stopAudio();
 }
 $("audioToggle").onclick = () => {
@@ -622,13 +801,13 @@ $("fontMinus2").onclick = () => bumpFont(-3);
 $("repeatBtn").onclick = () => { settings.repeat = !settings.repeat; saveSettings(); applySettings(); };
 $("translitBtn").onclick = () => {
   settings.translit = !settings.translit; saveSettings(); applySettings();
-  if (current) renderAyahs();
+  if (current && current.type !== "mushaf") renderAyahs();
 };
 $("urduAudioChk").onchange = (e) => { settings.urduAudio = e.target.checked; saveSettings(); };
 document.querySelectorAll(".trans-btn").forEach((b) => {
   b.onclick = () => {
     settings.translation = b.dataset.trans; saveSettings(); applySettings();
-    if (current) renderAyahs();
+    if (current && current.type !== "mushaf") renderAyahs();
     loadVerseOfDay();
   };
 });
