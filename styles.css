@@ -113,3 +113,99 @@ body.dark .ctl-btn.active{background:#2e7d4f}
 }
 body.dark .audio-bar{background:#0d2818}
 .audio-label{flex:1; font-size:16px; font-weight:600}
+
+/* ===== full-featured port: bottom nav, cards, prayer, duas, tasbih, names ===== */
+body.sepia{
+  --bg:#f3e9d2; --card:#fbf3df; --text:#3b2f1d; --muted:#7a6a4f;
+  --green:#5b4a1f; --green-soft:#efe3c2; --gold:#9a7b1e; --border:#ddcda3;
+}
+body.sepia .topbar{background:#4a3d18;color:#fbf3df}
+body.sepia .big-btn,body.sepia .tab.active,body.sepia .ctl-btn.active{background:#6b5720}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.audio-bar{bottom:calc(92px + env(safe-area-inset-bottom))}
+.bottom-nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  display:flex; background:var(--card); border-top:1px solid var(--border);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 18px rgba(0,0,0,.08);
+}
+.nav-btn{
+  flex:1; min-height:64px; border:none; border-radius:14px; cursor:pointer;
+  background:transparent; color:var(--muted);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  font-size:14px; font-weight:700; font-family:inherit;
+}
+.nav-btn .nav-icon{font-size:24px; line-height:1.15}
+.nav-btn .nav-urdu{font-family:"Noto Nastaliq Urdu",serif; font-size:12px; font-weight:400; line-height:1.5}
+.nav-btn.active{background:var(--green-soft); color:var(--green)}
+.card,.verse-card{
+  background:var(--card); border:1px solid var(--border); border-radius:18px;
+  padding:20px 18px; margin-bottom:16px;
+}
+.card.center,.verse-card{text-align:center}
+.card-label{color:var(--muted); font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px}
+.verse-card{background:var(--green-soft)}
+.verse-arabic{font-family:"Amiri Quran",serif; direction:rtl; font-size:30px; line-height:2}
+.verse-trans{margin-top:10px; font-size:18px; line-height:1.8}
+.verse-trans.urdu{font-family:"Noto Nastaliq Urdu",serif; direction:rtl; font-size:20px; line-height:2.3}
+.verse-ref{color:var(--muted); font-weight:700; margin:10px 0 14px}
+.muted-note{color:var(--muted); font-size:14px; line-height:1.6}
+.translit{margin-top:10px; font-size:16px; font-style:italic; color:var(--muted); line-height:1.7}
+.ayah-marker{color:var(--gold)}
+.reciter-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:4px 0 10px; font-size:16px; font-weight:600}
+.reciter-select{flex:1; min-height:50px; font-size:16px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); padding:8px 10px}
+.urdu-audio-label{display:flex; align-items:center; gap:8px; min-height:50px}
+.urdu-audio-label input{width:24px; height:24px}
+.hijri-date{font-size:26px; font-weight:700; color:var(--green)}
+.greg-date{color:var(--muted); margin-top:4px; font-size:16px}
+.next-prayer{font-size:20px; font-weight:700; margin:16px 0 6px; color:var(--gold)}
+.prayer-list{margin:10px 0}
+.prayer-row{display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--border); font-size:20px}
+.prayer-row:last-child{border-bottom:none}
+.prayer-row.next{background:var(--green-soft); border-radius:14px; font-weight:700}
+.prayer-urdu{font-family:"Noto Nastaliq Urdu",serif; color:var(--muted); font-size:17px; margin-left:8px}
+.prayer-time{font-weight:700}
+.qibla-dial{
+  position:relative; width:190px; height:190px; margin:14px auto; border-radius:50%;
+  border:3px solid var(--border); background:var(--green-soft);
+}
+.qibla-n{position:absolute; top:8px; left:0; right:0; font-weight:700; color:var(--muted)}
+.qibla-needle{
+  position:absolute; top:50%; left:50%; font-size:34px; line-height:1;
+  margin:-17px 0 0 -17px; transform-origin:center; transition:transform .4s ease;
+}
+.qibla-text{font-size:19px; font-weight:700; margin:8px 0}
+.dua-card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px}
+.dua-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+.dua-title{font-size:19px; font-weight:700}
+.dua-ref{color:var(--muted); font-size:14px; font-weight:600}
+.dua-arabic{font-size:28px}
+.dua-count-btn{margin-top:16px; width:100%}
+.tasbih-presets{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px}
+.dhikr-arabic{font-family:"Amiri Quran",serif; font-size:44px; line-height:1.9; color:var(--green); direction:rtl}
+.dhikr-name{color:var(--muted); font-size:17px; font-weight:600}
+.tasbih-btn{
+  width:220px; height:220px; border-radius:50%; border:none; cursor:pointer; margin:20px auto;
+  background:var(--green); color:#fff; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:2px; box-shadow:0 10px 28px rgba(0,0,0,.22);
+  font-family:inherit; touch-action:manipulation; -webkit-user-select:none; user-select:none;
+}
+body.dark .tasbih-btn{background:#2e7d4f}
+body.sepia .tasbih-btn{background:#6b5720}
+.tasbih-btn:active{transform:scale(.97)}
+#tasbihCount{font-size:72px; font-weight:700; line-height:1}
+.tasbih-hint{font-size:15px; opacity:.85}
+.tasbih-row{display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:17px; font-weight:600}
+.setting-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); font-size:18px; font-weight:600; flex-wrap:wrap}
+.names-search{width:100%; min-height:52px; padding:10px 16px; font-size:17px; border:1px solid var(--border); border-radius:14px; background:var(--bg); color:var(--text); margin-bottom:14px}
+.names-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
+.name-card{background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:14px; text-align:center}
+.name-num{color:var(--muted); font-size:13px; font-weight:700}
+.name-arabic{font-family:"Amiri Quran",serif; font-size:30px; line-height:1.9; color:var(--green); direction:rtl}
+.name-en{font-weight:700; font-size:16px}
+.name-meaning{color:var(--muted); font-size:14px; margin-top:2px; line-height:1.5}
+@media (min-width:700px){
+  main{max-width:860px}
+  .nav-btn{font-size:16px}
+  .nav-btn .nav-icon{font-size:28px}
+}

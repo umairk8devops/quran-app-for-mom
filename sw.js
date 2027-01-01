@@ -1,9 +1,9 @@
 /* Service worker: cache the app shell; runtime-cache Quran API responses
    so previously read surahs keep working offline. No tracking. */
-const SHELL_CACHE = "quran-shell-v1";
+const SHELL_CACHE = "quran-shell-v2";
 const DATA_CACHE = "quran-data-v1";
 const SHELL = [
-  ".", "index.html", "styles.css", "app.js", "manifest.webmanifest",
+  ".", "index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest",
   "icons/icon.svg",
 ];
 
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   // Quran text API: cache-first, refresh in background
-  if (url.hostname === "api.alquran.cloud") {
+  if (url.hostname === "api.alquran.cloud" || url.hostname === "api.aladhan.com") {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
         const cached = await cache.match(event.request);

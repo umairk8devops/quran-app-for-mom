@@ -15,10 +15,21 @@ no dependencies. Host it anywhere static (GitHub Pages works perfectly).
   designed to be easy for older eyes and hands
 - **Continue reading** — automatically remembers the last ayah read
 - **★ Favorites** — bookmark any ayah
-- **Translation toggle** — Urdu (Fateh Muhammad Jalandhry), English (Muhammad Asad), or off
-- **Audio recitation** — Mishary Rashid Alafasy, per-ayah play, "Play all"
-  with auto-advance, and a 🔁 repeat-ayah option for memorization
-- **Dark mode** for night reading
+- **Bottom menu** — Quran / Prayer / Duas / Tasbih / More, with English + Urdu labels
+- **Translation toggle** — Urdu (Fateh Muhammad Jalandhry), English (Saheeh
+  International), both, or off, plus optional transliteration
+- **Verse search** — find verses by a word in the English translation
+- **Verse of the Day** on the home screen
+- **Audio recitation** — 7 reciters (Alafasy, Abdul Basit, Husary, Minshawi,
+  Ajamy, Hani ar-Rifai, Ibrahim Akhdar), per-ayah play, "Play all" with
+  auto-advance, 🔁 repeat-ayah, and optional Urdu translation audio after each ayah
+- **Prayer times** (ISNA method, Hanafi Asr) with Hijri date, next-prayer
+  countdown, optional device location, and a **Qibla** direction dial
+- **Duas & Adhkar** — morning/evening adhkar and daily duas with Arabic,
+  transliteration, meaning, and tap counters
+- **Tasbih counter** — big tap target, dhikr presets, 33/100/500 targets, rounds
+- **99 Names of Allah** with meanings and search
+- **Light / sepia / dark themes** for comfortable reading
 - **Works offline** for surahs already read (service worker + local cache)
 - **Installable** — Add to Home Screen on iPhone/Android and it opens like a real app
 
@@ -55,8 +66,9 @@ python3 -m http.server 8000
 ## Data sources & credits
 
 - Quran text and translations: [AlQuran Cloud](https://alquran.cloud)
-  (`quran-uthmani`, `ur.jalandhry`, `en.asad` editions)
-- Recitation audio: Mishary Rashid Alafasy via `cdn.islamic.network`
+  (`quran-uthmani`, `ur.jalandhry`, `en.sahih`, `en.transliteration` editions)
+- Prayer times, Hijri date and Qibla: [AlAdhan](https://aladhan.com)
+- Recitation audio: via `cdn.islamic.network`
 - Fonts: Amiri Quran, Noto Nastaliq Urdu (Google Fonts)
 
 May Allah accept it. 🤲
